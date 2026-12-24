@@ -8,6 +8,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Zip'i aç
         run: unzip -o voxel-yikim.zip -d game
+      - name: Düzeltmeler
+        working-directory: game
+        run: |
+          sed -i 's/var ahead := /var ahead: Vector3 = /' scripts/player.gd
+          sed -i 's/^export_filter="all_resources"$/&\ninclude_filter=""\nexclude_filter=""/' export_presets.cfg
       - name: Godot ayarları
         run: |
           mkdir -p ~/.local/share/godot/export_templates ~/.config
