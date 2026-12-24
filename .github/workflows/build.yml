@@ -1,0 +1,32 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  export:
+    runs-on: ubuntu-22.04
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip'i aç
+        run: unzip -o voxel-yikim.zip -d game
+      - name: Godot ayarları
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          mv /root/.config/godot ~/.config/godot
+      - name: Hata kontrolü
+        shell: bash
+        working-directory: game
+        run: |
+          godot --headless --import 2>&1 | tee log.txt
+          godot --headless --quit-after 200 2>&1 | tee -a log.txt
+          ! grep -E "SCRIPT ERROR|Parse Error" log.txt
+      - name: APK derle
+        working-directory: game
+        run: |
+          mkdir -p build/android
+          godot --headless --export-debug "Android" build/android/voxel.apk
+          test -s build/android/voxel.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voxel-apk
+          path: game/build/android/voxel.apk
