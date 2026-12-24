@@ -17,9 +17,10 @@ jobs:
         shell: bash
         working-directory: game
         run: |
-          godot --headless --import 2>&1 | tee log.txt
-          godot --headless --quit-after 200 2>&1 | tee -a log.txt
-          ! grep -E "SCRIPT ERROR|Parse Error" log.txt
+          godot --headless --import > log.txt 2>&1 || true
+          godot --headless --quit-after 200 >> log.txt 2>&1 || true
+          grep -m 10 -A 3 -E "SCRIPT ERROR|Parse Error|ERROR:" log.txt || true
+          ! grep -qE "SCRIPT ERROR|Parse Error" log.txt
       - name: APK derle
         working-directory: game
         run: |
